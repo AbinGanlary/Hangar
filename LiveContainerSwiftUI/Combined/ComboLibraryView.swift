@@ -120,6 +120,9 @@ struct ComboLibraryView: View {
 
     private var nativeSection: some View {
         Section {
+            if let app = ExpiryReminder.soonest(in: snapshot), days(app.expirationDate) <= 2 {
+                expiryBanner(app)
+            }
             if let snapshot, !snapshot.allApps.isEmpty {
                 ForEach(snapshot.allApps) { app in
                     Button {
@@ -197,6 +200,7 @@ struct ComboLibraryView: View {
         let (snap, url) = NativeAppsReader.load()
         snapshot = snap
         snapshotURL = url
+        ExpiryReminder.update()
     }
 
     private func nativeIcon(for app: NativeApp) -> some View {
@@ -226,6 +230,29 @@ struct ComboLibraryView: View {
     private func daysColor(_ date: Date) -> Color {
         let d = days(date)
         return d <= 0 ? .red : (d <= 2 ? .orange : .secondary)
+    }
+
+    private func expiryBanner(_ app: NativeApp) -> some View {
+        let expired = app.expirationDate <= Date()
+        let hours = max(0, Int(app.expirationDate.timeIntervalSinceNow / 3600))
+        let when = expired ? "has expired" : (hours < 24 ? "expires in \(hours) hour\(hours == 1 ? "" : "s")" : "expires in \(hours / 24) day\(hours / 24 == 1 ? "" : "s")")
+        return VStack(alignment: .leading, spacing: 8) {
+            Label("\(app.name) \(when)", systemImage: expired ? "exclamationmark.octagon.fill" : "clock.badge.exclamationmark")
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(expired ? .red : .orange)
+            Text("Turn on LocalDevVPN, then refresh to get 7 more days.")
+                .font(.footnote)
+                .foregroundColor(.secondary)
+            Button {
+                installer.refreshAll()
+            } label: {
+                Text("Refresh all now").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(expired ? .red : .orange)
+            .disabled(installer.isBusy)
+        }
+        .padding(.vertical, 4)
     }
 
     private func isActive(_ app: NativeApp) -> Bool {

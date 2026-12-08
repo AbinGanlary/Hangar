@@ -15,6 +15,7 @@ struct ComboSettingsView: View {
 
     @AppStorage(ComboSettings.pauseHiddenKey, store: LCUtils.appGroupUserDefault) private var pauseHidden = true
     @AppStorage(ComboSettings.overlayKey, store: LCUtils.appGroupUserDefault) private var showOverlay = false
+    @AppStorage(ExpiryReminder.enabledKey, store: LCUtils.appGroupUserDefault) private var expiryReminders = true
 
     @State private var showSignIn = false
     @State private var showAllSettings = false
@@ -85,10 +86,14 @@ struct ComboSettingsView: View {
                 Label("Refresh all native apps now", systemImage: "arrow.clockwise")
             }
             .disabled(installer.isBusy)
+            Toggle("Remind me before apps expire", isOn: $expiryReminders)
+                .onChange(of: expiryReminders) { on in
+                    if on { ExpiryReminder.update() } else { ExpiryReminder.cancelAll() }
+                }
         } header: {
             Text("Apple ID")
         } footer: {
-            Text("Signs native apps. They last 7 days; Hangar refreshes them in the background while LocalDevVPN is on.")
+            Text("Signs native apps. They last 7 days; Hangar refreshes them in the background while LocalDevVPN is on, and reminds you 2 days, 1 day and 6 hours before the first one expires.")
         }
     }
 

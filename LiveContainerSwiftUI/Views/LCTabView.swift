@@ -105,6 +105,7 @@ struct LCTabView: View {
         }
         .task {
             ComboDefaults.applyOnce() // combined-app fork
+            ExpiryReminder.update() // Hangar: keep expiry reminders in step with the app list
             closeDuplicatedWindow()
             checkLastLaunchError()
             checkTeamId()
