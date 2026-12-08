@@ -93,7 +93,7 @@ struct ComboSettingsView: View {
         } header: {
             Text("Apple ID")
         } footer: {
-            Text("Signs native apps. They last 7 days; Hangar refreshes them in the background while LocalDevVPN is on, and reminds you 2 days, 1 day and 6 hours before the first one expires.")
+            Text("Signs native apps. They last 7 days; Hangar refreshes them in the background while LocalDevVPN is on, reminds you 2 days, 1 day and 6 hours before the first one expires, and shows the days left on its icon in the last 3 days.")
         }
     }
 
