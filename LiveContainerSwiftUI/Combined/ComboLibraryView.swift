@@ -223,13 +223,16 @@ struct ComboLibraryView: View {
     }
 
     private func daysLeft(_ date: Date) -> String {
+        if date <= Date() { return "expired" }
+        let hours = Int(date.timeIntervalSinceNow / 3600)
+        if hours < 24 { return hours < 1 ? "< 1 hour" : (hours == 1 ? "1 hour" : "\(hours) hours") }
         let d = days(date)
-        return d <= 0 ? "expired" : (d == 1 ? "1 day" : "\(d) days")
+        return d == 1 ? "1 day" : "\(d) days"
     }
 
     private func daysColor(_ date: Date) -> Color {
-        let d = days(date)
-        return d <= 0 ? .red : (d <= 2 ? .orange : .secondary)
+        if date <= Date() { return .red }
+        return days(date) <= 2 ? .orange : .secondary
     }
 
     private func expiryBanner(_ app: NativeApp) -> some View {

@@ -82,11 +82,15 @@ final class NativeInstallCenter: ObservableObject {
                 timer.invalidate()
                 try? FileManager.default.removeItem(at: staged)
                 let center = NativeInstallCenter.shared
+                defaults.synchronize()
                 let result = defaults.string(forKey: Self.resultKey)
-                if let error {
-                    center.phase = .failed(title: "Couldn't install \(name)", message: Self.friendly(error))
-                } else if let result, result.hasPrefix("error:") {
+                // The installer writes its real error to the app group before throwing. Prefer it:
+                // the error that comes back through the intent runner is often only
+                // "LNPerformActionErrorCodeLocalizedStringResource ... isn't in the correct format".
+                if let result, result.hasPrefix("error:") {
                     center.phase = .failed(title: "Couldn't install \(name)", message: Self.friendly(String(result.dropFirst(6))))
+                } else if let error {
+                    center.phase = .failed(title: "Couldn't install \(name)", message: Self.friendly(error))
                 } else {
                     center.phase = .done(text: "\(name) is installed on your Home Screen")
                 }
@@ -216,6 +220,12 @@ final class NativeInstallCenter: ObservableObject {
         }
         if m.contains("vpn") || m.contains("minimuxer") || m.contains("device not connected") || m.contains("heartbeat") {
             return "Turn on LocalDevVPN, then try again.\n\n(\(message))"
+        }
+        if m.contains("anisette") || m.contains("-45061") || m.contains("adi_pb") || m.contains("adi.pb") {
+            return "Apple sign-in data needs a reset. Settings → Advanced → Installer settings: set Anisette Servers to https://anisette.lillq.me (Auto Rotation off), then User Customizations → Reset adi.pb (Keep Headers on) and sign in again.\n\n(\(message))"
+        }
+        if m.contains("lnperformaction") {
+            return "The installer failed but didn't say why. Open Settings → Advanced → Installer settings → My Apps to see the error, or try again.\n\n(\(message))"
         }
         if m.contains("maximum") || m.contains("limit") || m.contains("active apps") {
             return "All 3 native slots are in use. Remove a native app first.\n\n(\(message))"
