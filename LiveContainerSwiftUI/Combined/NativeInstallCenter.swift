@@ -222,7 +222,7 @@ final class NativeInstallCenter: ObservableObject {
             return "Turn on LocalDevVPN, then try again.\n\n(\(message))"
         }
         if m.contains("anisette") || m.contains("-45061") || m.contains("adi_pb") || m.contains("adi.pb") {
-            return "Apple sign-in data needs a reset. Settings → Advanced → Installer settings: set Anisette Servers to https://anisette.lillq.me (Auto Rotation off), then User Customizations → Reset adi.pb (Keep Headers on) and sign in again.\n\n(\(message))"
+            return "Apple sign-in data needs a reset. Settings → Advanced → Installer settings: set Anisette Servers to https://ani.sidestore.io (Auto Rotation off), then User Customizations → Reset adi.pb (Keep Headers on) and sign in again.\n\n(\(message))"
         }
         if m.contains("lnperformaction") {
             return "The installer failed but didn't say why. Open Settings → Advanced → Installer settings → My Apps to see the error, or try again.\n\n(\(message))"
